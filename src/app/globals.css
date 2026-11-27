@@ -1,0 +1,302 @@
+@import "tailwindcss";
+
+/*
+ * Design token dari README §Design Tokens — satu-satunya tempat nilai mentah hidup.
+ *
+ * Nilai di sini adalah tema terang. Tema gelap menimpa variabel yang sama di
+ * blok `:root[data-theme=...]` di bawah, jadi seluruh komponen tidak perlu tahu
+ * tema mana yang aktif — cukup memakai nama tokennya.
+ */
+@theme {
+  /*
+   * Monokrom murni: hitam, putih, dan abu netral — tanpa rona sama sekali.
+   * Hierarki dibangun hanya dari terang-gelap.
+   *
+   * Satu-satunya pengecualian adalah tombol unduh CV, yang biru. Itu memang
+   * disengaja: di halaman yang seluruhnya netral, satu-satunya warna otomatis
+   * jadi hal paling menarik perhatian — persis yang diinginkan dari tombol itu.
+   */
+  --color-page: #f5f5f5;
+  /* Putih murni supaya kartu naik satu tingkat dari halaman. */
+  --color-surface: #ffffff;
+  --color-ink: #000000;
+  --color-body: #262626;
+  --color-body-2: #404040;
+  /* Keduanya diukur >= AA 4.5:1 di atas page maupun surface. */
+  --color-muted: #5e5e5e;
+  --color-muted-2: #6b6b6b;
+
+  /*
+   * Warna teks di atas permukaan `ink` dan `accent-strong`. Dulu keduanya
+   * ditulis `text-white`; itu pecah di tema gelap, karena di sana `ink` justru
+   * putih. Dengan token ini pasangannya ikut berbalik sendiri.
+   */
+  --color-on-ink: #ffffff;
+  --color-on-accent-strong: #ffffff;
+
+  /*
+   * Nama token tetap `accent-*` supaya komponen tidak perlu diubah, tapi
+   * isinya kini anak tangga netral.
+   */
+  --color-accent-bg: #e8e8e8;
+  --color-accent-ink: #262626;
+  --color-accent-solid: #000000;
+  --color-accent-chip: #efefef;
+  --color-accent-border: #dcdcdc;
+  /* Biru tombol CV: 6.7:1 dengan teks putih, 3.13:1 dari tombol primer hitam. */
+  --color-accent-strong: #1d4ed8;
+
+  --color-line: rgba(0, 0, 0, 0.1);
+  --color-line-soft: rgba(0, 0, 0, 0.09);
+  --color-line-strong: rgba(0, 0, 0, 0.14);
+
+  /* Garis placeholder gambar; ikut berganti supaya tidak menyala di tema gelap. */
+  --color-ph-1: #e4e4e4;
+  --color-ph-2: #ededed;
+
+  --font-display: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-body: var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  /* Tinggi band header sticky (terukur 79px setelah nav jadi satu pil melayang) —
+     dipakai untuk scroll-margin section dan tinggi minimum hero. */
+  --header-h: 79px;
+  color-scheme: light;
+}
+
+/*
+ * Tema gelap. Ditulis dua kali dengan sengaja:
+ *
+ * - `@media (prefers-color-scheme: dark)` untuk pengunjung yang belum pernah
+ *   menekan tombol tema; `:not([data-theme="light"])` supaya pilihan terang
+ *   yang eksplisit tetap menang atas preferensi sistem.
+ * - `[data-theme="dark"]` untuk pilihan eksplisit, yang harus menang di kedua
+ *   arah — termasuk saat sistemnya terang.
+ *
+ * Keduanya hanya mendefinisikan ulang variabel; tidak ada satu pun komponen
+ * yang perlu varian `dark:`.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* Hitam murni; kartu naik ke #121212 supaya tepinya tetap terbaca. */
+    --color-page: #000000;
+    --color-surface: #121212;
+    --color-ink: #ffffff;
+    --color-body: #e0e0e0;
+    --color-body-2: #b8b8b8;
+    --color-muted: #a3a3a3;
+    --color-muted-2: #8f8f8f;
+
+    --color-on-ink: #000000;
+    --color-on-accent-strong: #000000;
+
+    /* Tangga netral yang sama, dibalik. */
+    --color-accent-bg: #1a1a1a;
+    --color-accent-ink: #e0e0e0;
+    --color-accent-solid: #ffffff;
+    --color-accent-chip: #141414;
+    --color-accent-border: #2a2a2a;
+    /*
+     * Biru diterangkan: #1d4ed8 hanya 1.98:1 di atas hitam. Yang ini 6.56:1
+     * dengan teks hitam, dan 3.2:1 dari tombol primer putih.
+     */
+    --color-accent-strong: #4c8dff;
+
+    --color-line: rgba(255, 255, 255, 0.12);
+    --color-line-soft: rgba(255, 255, 255, 0.09);
+    --color-line-strong: rgba(255, 255, 255, 0.18);
+
+    --color-ph-1: #1a1a1a;
+    --color-ph-2: #222222;
+
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Hitam murni; kartu naik ke #121212 supaya tepinya tetap terbaca. */
+  --color-page: #000000;
+  --color-surface: #121212;
+  --color-ink: #ffffff;
+  --color-body: #e0e0e0;
+  --color-body-2: #b8b8b8;
+  --color-muted: #a3a3a3;
+  --color-muted-2: #8f8f8f;
+
+  --color-on-ink: #000000;
+  --color-on-accent-strong: #000000;
+
+  /* Tangga netral yang sama, dibalik. */
+  --color-accent-bg: #1a1a1a;
+  --color-accent-ink: #e0e0e0;
+  --color-accent-solid: #ffffff;
+  --color-accent-chip: #141414;
+  --color-accent-border: #2a2a2a;
+  /*
+   * Biru diterangkan: #1d4ed8 hanya 1.98:1 di atas hitam. Yang ini 6.56:1
+   * dengan teks hitam, dan 3.2:1 dari tombol primer putih.
+   */
+  --color-accent-strong: #4c8dff;
+
+  --color-line: rgba(255, 255, 255, 0.12);
+  --color-line-soft: rgba(255, 255, 255, 0.09);
+  --color-line-strong: rgba(255, 255, 255, 0.18);
+
+  --color-ph-1: #1a1a1a;
+  --color-ph-2: #222222;
+
+}
+
+/*
+ * Aturan elemen harus berada di @layer base: CSS tanpa layer selalu menang atas
+ * utility Tailwind (yang hidup di @layer utilities), sehingga `a { color: inherit }`
+ * di luar layer akan menimpa `text-white` pada tombol.
+ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+/* Padding horizontal section: 48px di desktop, menyempit di layar kecil. */
+.section-x {
+  padding-inline: clamp(20px, 5vw, 48px);
+}
+
+/*
+ * Lebar isi section. Dipasang di pembungkus DI DALAM section, bukan di
+ * section-nya: beberapa section punya latar sendiri (bg-page, bg-surface) yang
+ * harus tetap selebar layar, sementara isinya tidak boleh ikut melar sampai
+ * tepi di monitor lebar.
+ *
+ * Nilainya sama dengan pembungkus hero, jadi teks, kartu, dan foto berdiri di
+ * garis vertikal yang sama sepanjang halaman.
+ */
+.section-inner {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1180px;
+}
+
+/* Target scroll nav supaya judul tidak tertutup header sticky. */
+.scroll-anchor {
+  scroll-margin-top: calc(var(--header-h) + 12px);
+}
+
+/* Elemen yang dianimasikan mulai dari transparan; JS/CSS fallback menaikkannya. */
+.hero-anim {
+  opacity: 0;
+}
+
+/*
+ * Pergantian tema dibuat memudar, bukan berkedip — lewat View Transition.
+ *
+ * Versi sebelumnya memasang transisi warna pada SEMUA elemen sekaligus. Itu
+ * terukur patah-patah: frame terburuk 109ms, karena background-color dan
+ * kawan-kawannya adalah properti paint, sehingga seluruh halaman digambar
+ * ulang tiap frame. View Transition hanya memudarkan dua cuplikan layar di
+ * GPU, jadi biayanya sama saja berapa pun jumlah elemen di halaman.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-brand);
+  }
+
+  /*
+   * Morph thumbnail proyek ke gambar utama halaman detail. Blur tipis di
+   * tengah jalan menutupi artefak interpolasi piksel saat gambar memuai.
+   */
+  ::view-transition-group(.morph) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-brand);
+  }
+  ::view-transition-image-pair(.morph) {
+    animation-name: morph-blur;
+  }
+  @keyframes morph-blur {
+    30% {
+      filter: blur(3px);
+    }
+  }
+
+  /*
+   * Pil header diberi nama sendiri. Tanpa ini ia ikut cuplikan `root`, yang
+   * hanya memudarkan piksel — jadi saat label nav berganti panjang ("Experience"
+   * → "Pengalaman") lebarnya melompat di tengah pudar. Dengan nama sendiri,
+   * browser memorph kotak lama ke kotak baru, sehingga lebarnya ikut beranimasi.
+   */
+  ::view-transition-group(nav-pill) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-brand);
+  }
+}
+
+/*
+ * Hanya satu pil yang tampil pada satu waktu (yang lain `display:none` lewat
+ * breakpoint, dan elemen display:none tidak ikut tercuplik), jadi nama ini
+ * tetap unik meski dipakai dua komponen.
+ */
+.nav-pill {
+  view-transition-name: nav-pill;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  /*
+   * Transisi antar-halaman dijalankan React, bukan helper kita, jadi ia tidak
+   * bisa dilewati dari JS seperti pergantian tema dan bahasa. Dan aturan `*`
+   * di bawah tidak menjangkaunya — pseudo-element view transition bukan
+   * elemen biasa, jadi harus disebut namanya sendiri.
+   */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-image-pair(*) {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+  }
+
+  /* Kalau motion dimatikan, pastikan tidak ada yang tersangkut transparan. */
+  .hero-anim {
+    opacity: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Fallback terakhir: kalau JS gagal, konten tetap terlihat. */
+@media (scripting: none) {
+  .hero-anim {
+    opacity: 1;
+  }
+}

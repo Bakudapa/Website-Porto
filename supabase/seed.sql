@@ -1,0 +1,126 @@
+-- =============================================================================
+-- Isi awal, cocok dengan src/lib/seed.ts. Jalankan setelah schema.sql.
+-- Aman dijalankan ulang (upsert per baris).
+-- =============================================================================
+
+insert into public.profile (
+  id, name, badge_en, badge_id, hero_title_en, hero_title_id,
+  hero_sub_en, hero_sub_id, about_en, about_id, about_facts,
+  contact_heading_en, contact_heading_id, contact_note_en, contact_note_id,
+  email, phone, linkedin, github
+) values (
+  1,
+  'Dafa Wahyu Ananta',
+  'OPEN TO ROLES — BACKEND · FULLSTACK',
+  'TERBUKA UNTUK — BACKEND · FULLSTACK',
+  'Backend engineer at heart, full-stack by necessity.',
+  'Backend engineer sepenuh hati, full-stack karena kebutuhan.',
+  'I build systems I can prove are correct, not just ones that appear to work. Production experience across startups and enterprise banking.',
+  'Saya membangun sistem yang bisa saya buktikan benar, bukan sekadar yang tampak berjalan. Berpengalaman di produksi, dari startup sampai perbankan enterprise.',
+  'Backend-focused full-stack developer with production experience across startups and enterprise banking, and a first-author AI paper published at IEEE ICDSG 2025. I care about secure coding, automated testing and measurable performance, and I am comfortable owning a project end to end, from database design to deployment and CI/CD.',
+  'Full-stack developer berfokus backend dengan pengalaman produksi di startup dan perbankan enterprise, serta paper AI sebagai penulis pertama di IEEE ICDSG 2025. Saya peduli pada secure coding, automated testing, dan optimasi performa yang terukur, dan terbiasa memegang proyek dari ujung ke ujung, mulai dari desain database sampai deployment dan CI/CD.',
+  '[
+    {"label":"EDUCATION","value_en":"B.Sc. Informatics Engineering, Telkom University · GPA 3.40 (expected Nov 2026)","value_id":"S1 Teknik Informatika, Telkom University · IPK 3.40 (lulus Nov 2026)"},
+    {"label":"LOCATION","value_en":"DKI Jakarta, Indonesia","value_id":"DKI Jakarta, Indonesia"},
+    {"label":"FOCUS","value_en":"Secure coding, automated testing, performance optimization","value_id":"Secure coding, automated testing, optimasi performa"},
+    {"label":"LOOKING FOR","value_en":"Backend and full-stack engineering roles","value_id":"Posisi backend dan full-stack engineering"}
+  ]'::jsonb,
+  'Open to backend and full-stack roles.',
+  'Terbuka untuk posisi backend dan full-stack.',
+  'DKI Jakarta, Indonesia',
+  'DKI Jakarta, Indonesia',
+  'daan.wahyu@gmail.com',
+  '',
+  'linkedin.com/in/dafa-wahyu-ananta-128733286',
+  'github.com/Bakudapa'
+)
+on conflict (id) do update set
+  name = excluded.name, badge_en = excluded.badge_en, badge_id = excluded.badge_id,
+  hero_title_en = excluded.hero_title_en, hero_title_id = excluded.hero_title_id,
+  hero_sub_en = excluded.hero_sub_en, hero_sub_id = excluded.hero_sub_id,
+  about_en = excluded.about_en, about_id = excluded.about_id,
+  about_facts = excluded.about_facts,
+  contact_heading_en = excluded.contact_heading_en,
+  contact_heading_id = excluded.contact_heading_id,
+  contact_note_en = excluded.contact_note_en, contact_note_id = excluded.contact_note_id,
+  email = excluded.email, phone = excluded.phone,
+  linkedin = excluded.linkedin, github = excluded.github;
+
+insert into public.site_settings (id, default_lang)
+values (1, 'EN')
+on conflict (id) do nothing;
+
+insert into public.stats (id, value, is_numeric, decimals, label_en, label_id, sort) values
+  ('internships', '2',               true,  0, 'Industry roles: banking and startup', 'Peran industri: perbankan dan startup', 1),
+  ('gpa',         '3.40',            true,  2, 'GPA / 4.00 — Telkom University', 'IPK / 4.00 — Telkom University', 2),
+  ('paper',       'IEEE ICDSG 2025', false, 0, 'First-author paper, indexed by IEEE Xplore & Scopus', 'Paper penulis pertama, terindeks IEEE Xplore & Scopus', 3),
+  ('languages',   '5',               true,  0, 'Core languages: PHP, Python, Java, Dart, JavaScript', 'Bahasa inti: PHP, Python, Java, Dart, JavaScript', 4)
+on conflict (id) do update set
+  value = excluded.value, is_numeric = excluded.is_numeric, decimals = excluded.decimals,
+  label_en = excluded.label_en, label_id = excluded.label_id, sort = excluded.sort;
+
+insert into public.projects
+  (id, slug, title, summary_en, summary_id, badges, accent_badge, tech,
+   github_url, live_url, role_en, role_id, status_en, status_id,
+   featured, has_thumb, overview_en, overview_id, facts,
+   highlights_en, highlights_id, sort)
+values
+  ('library-loan-api', 'library-loan-api', 'Library Loan API', 'REST API for library lending, built around stock consistency under concurrent access, layered authorization and automated tests. Laravel on PostgreSQL.', 'REST API peminjaman buku perpustakaan, berfokus pada konsistensi stok di bawah akses bersamaan, otorisasi berlapis, dan testing otomatis. Laravel di PostgreSQL.', array['BACKEND','TESTED + CI'], true, array['PHP','Laravel','PostgreSQL','Sanctum','Pest','GitHub Actions'], 'https://github.com/Bakudapa/Peminjaman-Buku-BE-', 'https://peminjaman-buku-fe.vercel.app', '', '', '', '', true, true, 'A backend for borrowing and returning books where the hard part is correctness, not CRUD. Borrowing runs inside a database transaction with lockForUpdate(), so limited stock cannot be oversold when several requests arrive at once. A concurrency test spawns real processes against a book with limited copies, and it was checked by removing the lock: the test fails without it and passes with it. Queries were indexed and proven with EXPLAIN ANALYZE on synthetic data of about 98,000 books, 5,000 members and 200,000 loans. Auth uses Sanctum tokens, with per-role authorization in FormRequests and per-endpoint rate limiting. A React + Vite frontend (Pustaka) consumes the API.', 'Backend untuk meminjam dan mengembalikan buku, di mana bagian tersulitnya adalah ketepatan, bukan CRUD. Peminjaman berjalan dalam transaksi database dengan lockForUpdate(), sehingga stok terbatas tidak bisa terjual berlebih saat banyak request datang bersamaan. Test konkurensi menjalankan proses sungguhan terhadap buku dengan stok terbatas, dan sudah dibuktikan dengan menghapus lock: test gagal tanpa lock dan lolos dengan lock. Query diindeks dan dibuktikan lewat EXPLAIN ANALYZE pada data sintetis sekitar 98.000 buku, 5.000 anggota, dan 200.000 peminjaman. Auth memakai token Sanctum, dengan otorisasi per role di FormRequest dan rate limiting per endpoint. Frontend React + Vite (Pustaka) memakai API ini.', '[{"label": "STACK", "value_en": "PHP 8.5 · Laravel · PostgreSQL · Sanctum", "value_id": "PHP 8.5 · Laravel · PostgreSQL · Sanctum"}, {"label": "CONCURRENCY", "value_en": "DB transaction + lockForUpdate(), proven by test", "value_id": "Transaksi DB + lockForUpdate(), dibuktikan lewat test"}, {"label": "PERFORMANCE", "value_en": "Active-loan query 16.27 ms → 0.031 ms (~525x) with an index", "value_id": "Query loan aktif 16,27 ms → 0,031 ms (~525x) dengan index"}, {"label": "TESTING", "value_en": "Pest on PostgreSQL, GitHub Actions CI", "value_id": "Pest di PostgreSQL, CI GitHub Actions"}]'::jsonb, array['Stock stays correct under concurrent borrowing: a transaction with lockForUpdate(), and a multi-process test verified by removing the lock to confirm it catches the race.','Indexes proven with EXPLAIN ANALYZE on about 200,000 loans. The active-loan lookup per member dropped from 16.27 ms to 0.031 ms, roughly 525x.','Book listings cached per category for 60 seconds, invalidated automatically on book changes and on every borrow or return, with tests for both.','Layered authorization through FormRequests (admin or data owner), per-endpoint rate limiting and structured exception logging.','Tests run on PostgreSQL rather than SQLite, because lockForUpdate() has no effect in SQLite, and run in GitHub Actions.'], array['Stok tetap benar saat peminjaman bersamaan: transaksi dengan lockForUpdate(), dan test multi-proses yang diverifikasi dengan menghapus lock untuk memastikan race condition terdeteksi.','Index dibuktikan lewat EXPLAIN ANALYZE pada sekitar 200.000 peminjaman. Pencarian loan aktif per anggota turun dari 16,27 ms ke 0,031 ms, sekitar 525x.','Daftar buku di-cache per kategori selama 60 detik, otomatis diinvalidasi saat buku berubah dan setiap pinjam atau kembali, lengkap dengan test untuk keduanya.','Otorisasi berlapis lewat FormRequest (admin atau pemilik data), rate limiting per endpoint, dan logging exception terstruktur.','Test berjalan di PostgreSQL, bukan SQLite, karena lockForUpdate() tidak berefek di SQLite, dan dijalankan di GitHub Actions.'], 1),
+  ('replog', 'replog', 'RepLog', 'Gym log for sets, reps and weight, with personal records and estimated 1RM charts. Next.js on Supabase with Row Level Security as the last line of defence.', 'Gym log untuk set, repetisi, dan beban, dengan personal record dan grafik estimasi 1RM. Next.js di Supabase dengan Row Level Security sebagai pertahanan terakhir.', array['FULLSTACK','SECURITY-FOCUSED'], false, array['Next.js','React','TypeScript','Tailwind','Supabase','PostgreSQL','Zod','Vitest','Vercel'], 'https://github.com/Bakudapa/RepLOg---Gym-Buddy', 'https://rep-log-three.vercel.app', '', '', '', '', false, true, 'Sign up, start a workout, log each set in a couple of taps, and RepLog keeps the history, spots personal records and charts estimated 1RM over time. A read-only demo account lets anyone look around. It was built to show careful frontend work (responsive, accessible, one-handed on a phone) together with correct security on a serverless stack: two-sided validation, rate limiting, authentication, authorization and Row Level Security. Workout data is always read and written with the user''s own session, never the service role, so RLS applies to every query. Abuse limits, such as 100 sets per workout and 20 workouts per day, live in database triggers and hold even for someone calling the REST API directly.', 'Daftar, mulai latihan, catat tiap set hanya dengan beberapa ketukan, dan RepLog menyimpan riwayat, mendeteksi personal record, dan menggambar grafik estimasi 1RM dari waktu ke waktu. Akun demo read-only memungkinkan siapa pun melihat-lihat. Proyek ini dibuat untuk menunjukkan frontend yang teliti (responsif, aksesibel, bisa satu tangan di ponsel) bersama keamanan yang benar di stack serverless: validasi dua sisi, rate limiting, autentikasi, otorisasi, dan Row Level Security. Data latihan selalu dibaca dan ditulis dengan sesi pengguna sendiri, bukan service role, sehingga RLS berlaku di setiap query. Batas penyalahgunaan, seperti 100 set per latihan dan 20 latihan per hari, ada di trigger database dan tetap berlaku walau REST API dipanggil langsung.', '[{"label": "STACK", "value_en": "Next.js 16 · React 19 · TypeScript strict · Tailwind v4", "value_id": "Next.js 16 · React 19 · TypeScript strict · Tailwind v4"}, {"label": "DATA", "value_en": "Supabase PostgreSQL, Auth and RLS", "value_id": "Supabase PostgreSQL, Auth, dan RLS"}, {"label": "SECURITY", "value_en": "Zod on client and server, rate limit in Postgres, RLS everywhere", "value_id": "Zod di klien dan server, rate limit di Postgres, RLS di mana-mana"}, {"label": "TESTING", "value_en": "Vitest, SQL assertions on a throwaway Postgres, CI", "value_id": "Vitest, assertion SQL di Postgres sementara, CI"}]'::jsonb, array['Row Level Security as the last line of defence: user data is accessed with the user''s own session, the service role is limited to three server-only cases, and column-level grants stop clients from setting user_id or timestamps.','Abuse limits enforced in the database through triggers and a unique index, so they hold against direct REST calls with a valid JWT.','Personal records and estimated 1RM (Epley) computed in the database, with a hand-written SVG progress chart and a data-table alternative.','Built for one-handed use on phones: a rest timer with vibration, an add-set form pinned to the bottom, and a Repeat last set button.','No UI or chart libraries: the combobox, dialogs, accordion, tabs, timer and chart are hand-written. CI runs lint, format, typecheck, tests and database tests.'], array['Row Level Security sebagai pertahanan terakhir: data pengguna diakses dengan sesinya sendiri, service role dibatasi pada tiga kasus server-only, dan column-level grant mencegah klien mengubah user_id atau timestamp.','Batas penyalahgunaan ditegakkan di database lewat trigger dan unique index, sehingga tetap berlaku terhadap panggilan REST langsung dengan JWT yang valid.','Personal record dan estimasi 1RM (Epley) dihitung di database, dengan grafik progres SVG buatan sendiri dan alternatif tabel data.','Dirancang untuk satu tangan di ponsel: rest timer dengan getar, form tambah set di bawah layar, dan tombol Repeat last set.','Tanpa library UI atau grafik: combobox, dialog, accordion, tab, timer, dan grafik ditulis sendiri. CI menjalankan lint, format, typecheck, test, dan test database.'], 2),
+  ('safea', 'safea-website', 'Safea Cold-Pressed Juice', 'Company website and digital ordering system for a cold-pressed juice startup, built at Bandung Techno Park. React frontend on a Laravel backend.', 'Situs perusahaan dan sistem pemesanan digital untuk startup cold-pressed juice, dibangun di Bandung Techno Park. Frontend React di atas backend Laravel.', array['STARTUP','BANDUNG TECHNO PARK'], false, array['React','Vite','TypeScript','Tailwind','Laravel','Framer Motion'], 'https://github.com/Bakudapa/safeampruy', null, '', '', '', '', false, true, 'A landing site and ordering flow for a Bandung startup producing preservative-free cold-pressed juice, incubated in Telkom University''s FJIP program. The site has a hero-led homepage, a best-seller showcase that pulls data from the backend, a menu with search and category filters, the brand story, contact details and an order form. It replaced the company''s manual, ad-hoc order handling and helped move sales from irregular batches to consistent weekly orders. The frontend falls back to mock data when the backend is unavailable, so it can be previewed in isolation.', 'Landing site dan alur pemesanan untuk startup Bandung yang memproduksi cold-pressed juice tanpa pengawet, diinkubasi di program FJIP Telkom University. Situsnya punya beranda dengan hero, showcase best seller yang mengambil data dari backend, menu dengan pencarian dan filter kategori, cerita brand, kontak, dan form pemesanan. Situs ini menggantikan penanganan order manual perusahaan dan membantu mengubah penjualan dari batch tidak menentu menjadi order mingguan yang konsisten. Frontend memakai data mock saat backend tidak tersedia, sehingga bisa dipratinjau sendiri.', '[{"label": "CLIENT", "value_en": "Cold-pressed juice startup, FJIP incubation", "value_id": "Startup cold-pressed juice, inkubasi FJIP"}, {"label": "STACK", "value_en": "React 18 · Vite · TypeScript · Tailwind · Laravel backend", "value_id": "React 18 · Vite · TypeScript · Tailwind · backend Laravel"}, {"label": "OUTCOME", "value_en": "Irregular batch orders became consistent weekly orders", "value_id": "Order batch tidak menentu menjadi order mingguan yang konsisten"}]'::jsonb, array['A structured digital ordering flow replacing manual, ad-hoc order handling.','Best-seller showcase, searchable and filterable menu, and an order form wired to API endpoints (products, best-seller, contact, order).','The UI degrades gracefully to mock data when the backend is unreachable.','Built end to end in a small startup setting, from development to deployment.'], array['Alur pemesanan digital terstruktur yang menggantikan penanganan order manual.','Showcase best seller, menu yang bisa dicari dan difilter, dan form order yang terhubung ke endpoint API (produk, best seller, kontak, order).','UI turun dengan mulus ke data mock saat backend tidak terjangkau.','Dibangun dari ujung ke ujung di lingkungan startup kecil, dari pengembangan sampai deployment.'], 3),
+  ('pla-agent', 'pla-agent', 'PLA-Agent', 'Recommendation pipeline that uses an LLM to augment training data, compared against collaborative filtering and classic baselines.', 'Pipeline rekomendasi yang memakai LLM untuk augmentasi data latih, dibandingkan dengan collaborative filtering dan baseline klasik.', array['AI / RESEARCH'], false, array['Python','LLM','Collaborative filtering','SVD'], 'https://github.com/Bakudapa/PLA-Agent', null, '', '', '', '', false, true, 'The source code of a final-project study on recommendation. It implements a builder for several recommendation methods: an LLM-based approach with prompt-driven data augmentation, collaborative filtering, and baselines such as MostPopular, Random and SVD. Supporting modules cover caching, product information and semantic search, and the prompts live in their own folder. Datasets, embeddings and outputs are kept out of the repository to keep it light.', 'Source code studi tugas akhir tentang rekomendasi. Berisi builder untuk beberapa metode rekomendasi: pendekatan berbasis LLM dengan augmentasi data lewat prompt, collaborative filtering, dan baseline seperti MostPopular, Random, dan SVD. Modul pendukung mencakup cache, informasi produk, dan pencarian semantik, sedangkan prompt disimpan di folder tersendiri. Dataset, embedding, dan output sengaja tidak disertakan agar repo tetap ringan.', '[{"label": "METHODS", "value_en": "LLM augmentation, collaborative filtering, MostPopular, Random, SVD", "value_id": "Augmentasi LLM, collaborative filtering, MostPopular, Random, SVD"}, {"label": "RUN", "value_en": "python pla_app.py", "value_id": "python pla_app.py"}]'::jsonb, array['One pipeline that builds and compares several recommendation methods side by side.','Prompt-based LLM data augmentation as one of the methods under test.','Separate modules for caching, product information and semantic search.'], array['Satu pipeline yang membangun dan membandingkan beberapa metode rekomendasi secara berdampingan.','Augmentasi data berbasis prompt LLM sebagai salah satu metode yang diuji.','Modul terpisah untuk cache, informasi produk, dan pencarian semantik.'], 4)
+on conflict (id) do update set
+  slug = excluded.slug, title = excluded.title,
+  summary_en = excluded.summary_en, summary_id = excluded.summary_id,
+  badges = excluded.badges, accent_badge = excluded.accent_badge, tech = excluded.tech,
+  github_url = excluded.github_url, live_url = excluded.live_url,
+  role_en = excluded.role_en, role_id = excluded.role_id,
+  status_en = excluded.status_en, status_id = excluded.status_id,
+  featured = excluded.featured, has_thumb = excluded.has_thumb,
+  overview_en = excluded.overview_en, overview_id = excluded.overview_id,
+  facts = excluded.facts,
+  highlights_en = excluded.highlights_en, highlights_id = excluded.highlights_id,
+  sort = excluded.sort;
+
+insert into public.research (id, badge, title, body_en, body_id, metrics)
+values (
+  1,
+  'PUBLISHED — IEEE ICDSG 2025',
+  'First-author AI research, IEEE ICDSG 2025',
+  'Published as first author at IEEE ICDSG 2025 and indexed by IEEE Xplore and Scopus.',
+  'Dipublikasikan sebagai penulis pertama di IEEE ICDSG 2025 dan terindeks IEEE Xplore dan Scopus.',
+  '[]'::jsonb
+)
+on conflict (id) do update set
+  badge = excluded.badge, title = excluded.title,
+  body_en = excluded.body_en, body_id = excluded.body_id, metrics = excluded.metrics;
+
+insert into public.experiences (id, period_en, period_id, role_en, role_id, body_en, body_id, sort) values
+  ('bsi', 'Jul — Sep 2025', 'Jul — Sep 2025',
+   'Web Developer, Intern — PT Bank Syariah Indonesia Tbk.',
+   'Web Developer, Magang — PT Bank Syariah Indonesia Tbk.',
+   'Designed and built a centralized ticketing system with Laravel and Angular, replacing email, WhatsApp and spreadsheet coordination between branch offices, area supervisors and staff. Also maintained internal web applications, handled database management, fixed production bugs and shipped new features within an enterprise IT & Development Group.',
+   'Merancang dan membangun sistem ticketing terpusat dengan Laravel dan Angular, menggantikan koordinasi lewat email, WhatsApp, dan spreadsheet antara kantor cabang, area supervisor, dan staf. Juga merawat aplikasi web internal, mengelola database, memperbaiki bug produksi, dan merilis fitur baru di Enterprise IT & Development Group.', 1),
+  ('btp', 'Jan — Aug 2025', 'Jan — Agu 2025',
+   'Web Developer — Bandung Techno Park',
+   'Web Developer — Bandung Techno Park',
+   'Built a company website and digital ordering system from scratch with Laravel and React for a cold-pressed juice startup in Telkom University''s FJIP incubation program. It replaced ad-hoc order handling and moved sales from irregular batches to consistent weekly orders, which helped inventory and production planning.',
+   'Membangun situs perusahaan dan sistem pemesanan digital dari nol dengan Laravel dan React untuk startup cold-pressed juice di program inkubasi FJIP Telkom University. Sistem ini menggantikan penanganan order manual dan mengubah penjualan dari batch tidak menentu menjadi order mingguan yang konsisten, sehingga perencanaan stok dan produksi lebih mudah.', 2)
+on conflict (id) do update set
+  period_en = excluded.period_en, period_id = excluded.period_id,
+  role_en = excluded.role_en, role_id = excluded.role_id,
+  body_en = excluded.body_en, body_id = excluded.body_id, sort = excluded.sort;
+
+insert into public.skill_groups (id, name_en, name_id, items, accent, sort) values
+  ('engineering', 'Languages & frameworks', 'Bahasa & framework',
+   array['PHP','Python','Java','Dart','JavaScript','TypeScript','Laravel','React','Angular','Flutter','Tailwind CSS','Web Application Security'],
+   false, 1),
+  ('data', 'Data, ML & AI agents', 'Data, ML & AI agent',
+   array['Pandas','NumPy','Scikit-learn','PySpark','Matplotlib','Seaborn','LangGraph','FAISS','LLM Prompt Engineering (Gemini)'],
+   true, 2),
+  ('platform', 'Databases & cloud', 'Database & cloud',
+   array['PostgreSQL','MySQL','Firebase Firestore','Supabase','Docker','GitHub Actions (CI/CD)','Vercel','Azure AI'],
+   false, 3)
+on conflict (id) do update set
+  name_en = excluded.name_en, name_id = excluded.name_id,
+  items = excluded.items, accent = excluded.accent, sort = excluded.sort;
